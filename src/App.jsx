@@ -867,6 +867,10 @@ export default function App() {
     metasPessoais,
     perfilFoto,
   };
+  // Referência sempre atual: evita que timers de sincronização enviem snapshots antigos.
+  const estadoPersistidoRef = useRef(estadoPersistido);
+  estadoPersistidoRef.current = estadoPersistido;
+  const sincronizacaoSolicitadaRef = useRef(false);
 
   // Aplica um snapshot tanto vindo da nuvem quanto do cache offline.
   function aplicarSnapshotPersistido(dados) {
@@ -956,6 +960,9 @@ export default function App() {
       ultimoUsuarioNuvemRef.current = null;
       return;
     }
+    // Não recarrega a nuvem por mudanças de conectividade depois de já carregar
+    // a conta; isso poderia substituir uma edição recém-feita em memória.
+    if (ultimoUsuarioNuvemRef.current === userId && dadosNuvemCarregados) return;
 
     let cancelado = false;
     setDadosNuvemCarregados(false);
@@ -1041,48 +1048,61 @@ export default function App() {
     return () => { cancelado = true; };
   }, [authSession?.user?.id, tentativaNuvem, estaOnline]);
 
-  // Nuvem como destino principal: estando online, alterações são enviadas diretamente ao Supabase.
-  // O cache local é usado como contingência offline ou quando a nuvem rejeita a gravação.
+  // Salvamento automático resiliente: primeiro grava o snapshot local como pendente,
+  // depois envia o snapshot mais recente à nuvem. Isso evita perda ao fechar a página
+  // e impede timers antigos de sobrescrever alterações mais recentes.
   useEffect(() => {
     const userId = authSession?.user?.id;
     if (!userId || !dadosNuvemCarregados || ultimoUsuarioNuvemRef.current !== userId) return;
     if (salvamentoTimerRef.current) clearTimeout(salvamentoTimerRef.current);
     if (sincronizacaoAutomaticaTimerRef.current) clearTimeout(sincronizacaoAutomaticaTimerRef.current);
+
     salvamentoTimerRef.current = setTimeout(async () => {
       salvamentoTimerRef.current = null;
-      const cacheAnterior = await lerSnapshotOffline(userId).catch(() => null);
-      const mudou = JSON.stringify(cacheAnterior?.data || {}) !== JSON.stringify(estadoPersistido || {});
-      if (!mudou && cacheAnterior?.pendente !== true) return;
+      const snapshot = estadoPersistidoRef.current;
+      const salvoEm = new Date().toISOString();
+      try {
+        await gravarSnapshotOffline({
+          userId,
+          data: snapshot,
+          salvoEm,
+          cloudUpdatedAt: null,
+          pendente: true,
+        });
+        setStatusDadosNuvem(estaOnline && navigator.onLine
+          ? "Alterações salvas • enviando para a nuvem..."
+          : "Offline • salvo neste dispositivo, aguardando envio à nuvem");
+        setErroDadosNuvem("");
+      } catch (error) {
+        setErroDadosNuvem(error?.message || "Não foi possível preservar os dados offline.");
+        setStatusDadosNuvem("Falha ao salvar dados offline");
+        return;
+      }
+
       if (estaOnline && navigator.onLine) {
-        setStatusDadosNuvem("Enviando alterações diretamente para a nuvem...");
         sincronizacaoAutomaticaTimerRef.current = setTimeout(() => {
           sincronizacaoAutomaticaTimerRef.current = null;
           sincronizarDadosManualmente();
-        }, 600);
-      } else {
-        try {
-          const salvoEm = new Date().toISOString();
-          await gravarSnapshotOffline({ userId, data: estadoPersistido, salvoEm, cloudUpdatedAt: cacheAnterior?.cloudUpdatedAt || null, pendente: true });
-          setStatusDadosNuvem("Offline • salvo neste dispositivo, aguardando envio à nuvem");
-        } catch (error) {
-          setErroDadosNuvem(error?.message || "Não foi possível preservar os dados offline.");
-          setStatusDadosNuvem("Falha ao salvar dados offline");
-        }
+        }, 250);
       }
-    }, 300);
-    return () => {};
-  }, [authSession?.user?.id, dadosNuvemCarregados, estaOnline, rotina, focoDiasPorChave, presets, logsPorData,
-    observacoes, registrosObservacoesTreino, duracaoPorData, tempoAtivoPorData, aquecimentoPorData, estadoDiaPorData,
-    checklistPorData, sinaisCorpoPorData, sonoPorData, motivoSemTreinoPorData,
-    refeicoesModelos, refeicoesFeitasPorData, refeicaoLivrePorData, janelaTreinoPorData,
-    cafeinaPorData, cardioPorData, suplementos, itensMochila, mochilaMarcadaPorData,
-    metaTreinosSemana, ultimoBackupISO, modoTempo, totalConfigTimerSeg, intervaloTrabalhoSeg,
-    intervaloDescansoSeg, intervaloRodadasTotal, pesoKg, aguaPorData, metaTreinosMes, registrosPR, medidasCorporais, metasPessoais, perfilFoto]);
+    }, 120);
+    return () => {
+      if (salvamentoTimerRef.current) clearTimeout(salvamentoTimerRef.current);
+      if (sincronizacaoAutomaticaTimerRef.current) clearTimeout(sincronizacaoAutomaticaTimerRef.current);
+    };
+  }, [authSession?.user?.id, dadosNuvemCarregados, estaOnline, rotina, exerciciosSalvosCards,
+    focoDiasPorChave, presets, logsPorData, observacoes, registrosObservacoesTreino,
+    duracaoPorData, tempoAtivoPorData, aquecimentoPorData, estadoDiaPorData, checklistPorData,
+    sinaisCorpoPorData, sonoPorData, motivoSemTreinoPorData, refeicoesModelos,
+    refeicoesFeitasPorData, refeicaoLivrePorData, janelaTreinoPorData, cafeinaPorData,
+    cardioPorData, suplementos, itensMochila, mochilaMarcadaPorData, metaTreinosSemana,
+    ultimoBackupISO, modoTempo, totalConfigTimerSeg, intervaloTrabalhoSeg,
+    intervaloDescansoSeg, intervaloRodadasTotal, pesoKg, aguaPorData, metaTreinosMes,
+    registrosPR, medidasCorporais, metasPessoais, perfilFoto]);
 
   async function sincronizarDadosManualmente() {
     const userId = authSession?.user?.id;
-    if (sincronizacaoEmAndamentoRef.current) return;
-    if (!userId || !dadosNuvemCarregados) {
+    if (!userId || !dadosNuvemCarregados || ultimoUsuarioNuvemRef.current !== userId) {
       setStatusDadosNuvem("Entre na conta para sincronizar");
       return;
     }
@@ -1092,40 +1112,77 @@ export default function App() {
       setErroDadosNuvem("Conecte-se à internet para enviar seus dados ao Supabase.");
       return;
     }
+    if (sincronizacaoEmAndamentoRef.current) {
+      sincronizacaoSolicitadaRef.current = true;
+      return;
+    }
+
     sincronizacaoEmAndamentoRef.current = true;
     setSincronizacaoManualEmAndamento(true);
     setErroDadosNuvem("");
     setStatusDadosNuvem("Sincronizando dados com o Supabase...");
     try {
-      const snapshotAtual = estadoPersistido;
+      // Sempre lê o estado mais recente, não o snapshot capturado por um timer antigo.
+      const snapshotAtual = estadoPersistidoRef.current;
       const timestamp = new Date().toISOString();
-      // Online: envia o estado atual direto à nuvem primeiro. O cache local só é atualizado
-      // depois do sucesso; em falha, grava como pendente para não perder alterações.
-      // Esta gravação de snapshot não aciona handlers de edição de datas.
-      const { data: existente, error: leituraErro } = await supabase.from("caveira_app_data").select("user_id").eq("user_id", userId).maybeSingle();
-      if (leituraErro) throw leituraErro;
-      const gravacao = existente
-        ? await supabase.from("caveira_app_data").update({ data: snapshotAtual, updated_at: timestamp }).eq("user_id", userId)
-        : await supabase.from("caveira_app_data").insert({ user_id: userId, data: snapshotAtual, updated_at: timestamp });
-      if (gravacao.error) throw gravacao.error;
-      await gravarSnapshotOffline({ userId, data: snapshotAtual, salvoEm: timestamp, cloudUpdatedAt: timestamp, pendente: false });
-      setStatusOffline("Conectado");
-      setStatusDadosNuvem("Dados sincronizados");
-      setErroDadosNuvem("");
-      setMensagemSincronizacaoManual(emIngles ? "Your data was successfully synced to Supabase." : "Seus dados foram sincronizados com sucesso no Supabase.");
+      const { error } = await supabase.from("caveira_app_data").upsert(
+        { user_id: userId, data: snapshotAtual, updated_at: timestamp },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+
+      // Se houve edição durante a requisição, não marca a cópia local como limpa.
+      const snapshotDepois = estadoPersistidoRef.current;
+      const aindaIgual = JSON.stringify(snapshotDepois) === JSON.stringify(snapshotAtual);
+      const finalizadoEm = new Date().toISOString();
+      await gravarSnapshotOffline({
+        userId,
+        data: snapshotDepois,
+        salvoEm: finalizadoEm,
+        cloudUpdatedAt: timestamp,
+        pendente: !aindaIgual,
+      });
+      if (aindaIgual) {
+        setStatusOffline("Conectado");
+        setStatusDadosNuvem("Dados sincronizados");
+        setErroDadosNuvem("");
+        setMensagemSincronizacaoManual(emIngles
+          ? "Your data was successfully synced to Supabase."
+          : "Seus dados foram sincronizados com sucesso no Supabase.");
+      } else {
+        setStatusDadosNuvem("Novas alterações • sincronizando novamente...");
+        sincronizacaoSolicitadaRef.current = true;
+      }
     } catch (error) {
       const mensagemErro = error?.message || "Falha ao enviar dados ao Supabase.";
       const erroBloqueioData = /está fechada|está fechado|somente o dia atual|closed date|only today/i.test(mensagemErro);
-      // Se a nuvem não aceitar, preserva cópia offline e sinaliza claramente que não sincronizou.
-      await gravarSnapshotOffline({ userId, data: snapshotAtual, salvoEm: timestamp, cloudUpdatedAt: null, pendente: true }).catch(() => null);
+      const snapshotFalha = estadoPersistidoRef.current;
+      await gravarSnapshotOffline({
+        userId,
+        data: snapshotFalha,
+        salvoEm: new Date().toISOString(),
+        cloudUpdatedAt: null,
+        pendente: true,
+      }).catch(() => null);
       setErroDadosNuvem(erroBloqueioData
-        ? (emIngles ? "The database is applying the past-day editing restriction to this sync. Changes were saved offline; a database-side sync-safe policy is required." : "O banco está aplicando a restrição de edição de dias passados à sincronização. As alterações foram preservadas offline; é necessária uma regra no banco que permita sincronizar sem editar datas.")
+        ? (emIngles
+          ? "The database is applying the past-day editing restriction to this sync. Changes were saved offline; a database-side sync-safe policy is required."
+          : "O banco está aplicando a restrição de edição de dias passados à sincronização. As alterações foram preservadas offline; é necessária uma regra no banco que permita sincronizar sem editar datas.")
         : mensagemErro);
       setStatusDadosNuvem("Sincronização pendente • falha no envio");
       setMensagemSincronizacaoManual("");
     } finally {
       sincronizacaoEmAndamentoRef.current = false;
       setSincronizacaoManualEmAndamento(false);
+      if (sincronizacaoSolicitadaRef.current) {
+        sincronizacaoSolicitadaRef.current = false;
+        if (navigator.onLine) {
+          sincronizacaoAutomaticaTimerRef.current = setTimeout(() => {
+            sincronizacaoAutomaticaTimerRef.current = null;
+            sincronizarDadosManualmente();
+          }, 200);
+        }
+      }
     }
   }
 
