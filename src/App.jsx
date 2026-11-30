@@ -638,6 +638,35 @@ export default function App() {
   const [janelaTreinoPorData, setJanelaTreinoPorData] = useState({});
   const [cafeinaPorData, setCafeinaPorData] = useState({});
   const [cardioPorData, setCardioPorData] = useState({});
+  // Registros ampliados de Alimentação & Rotina (mantém compatibilidade com os campos antigos).
+  const [planejamentoRefeicoesPorData, setPlanejamentoRefeicoesPorData] = useState({});
+  const [refeicoesDetalhadasPorData, setRefeicoesDetalhadasPorData] = useState({});
+  const [sonoDetalhadoPorData, setSonoDetalhadoPorData] = useState({});
+  const [diarioRotinaPorData, setDiarioRotinaPorData] = useState({});
+  const [formRefeicaoTipo, setFormRefeicaoTipo] = useState("Café da manhã");
+  const [formRefeicaoHorario, setFormRefeicaoHorario] = useState(() => getHoraAtualHHMM());
+  const [formRefeicaoAlimentos, setFormRefeicaoAlimentos] = useState("");
+  const [formRefeicaoQuantidade, setFormRefeicaoQuantidade] = useState("");
+  const [formRefeicaoObservacao, setFormRefeicaoObservacao] = useState("");
+  const [formRefeicaoModo, setFormRefeicaoModo] = useState("realizado");
+  const [sonoHoraDormir, setSonoHoraDormir] = useState("22:30");
+  const [sonoHoraAcordar, setSonoHoraAcordar] = useState("06:00");
+  const [sonoDespertares, setSonoDespertares] = useState(0);
+  const [sonoDisposicao, setSonoDisposicao] = useState("Disposto");
+  const [sonoObservacao, setSonoObservacao] = useState("");
+  const [novoCafeinaQuantidade, setNovoCafeinaQuantidade] = useState("1");
+  const [novoCafeinaMg, setNovoCafeinaMg] = useState("");
+  const [novoCardioDistancia, setNovoCardioDistancia] = useState("");
+  const [novoCardioIntensidade, setNovoCardioIntensidade] = useState("Moderada");
+  const [novoCardioObservacao, setNovoCardioObservacao] = useState("");
+  useEffect(() => {
+    const registroSono = sonoDetalhadoPorData[dataSelecionada] || {};
+    setSonoHoraDormir(registroSono.horaDormir || "22:30");
+    setSonoHoraAcordar(registroSono.horaAcordar || "06:00");
+    setSonoDespertares(Number(registroSono.despertares) || 0);
+    setSonoDisposicao(registroSono.disposicao || "Disposto");
+    setSonoObservacao(registroSono.observacao || "");
+  }, [dataSelecionada, sonoDetalhadoPorData]);
   const [novoNomeRefeicao, setNovoNomeRefeicao] = useState("");
   const [novoRotuloCafeina, setNovoRotuloCafeina] = useState("Café");
   const [novoTipoCardio, setNovoTipoCardio] = useState("Caminhada");
@@ -849,6 +878,10 @@ export default function App() {
     janelaTreinoPorData,
     cafeinaPorData,
     cardioPorData,
+    planejamentoRefeicoesPorData,
+    refeicoesDetalhadasPorData,
+    sonoDetalhadoPorData,
+    diarioRotinaPorData,
     suplementos,
     itensMochila,
     mochilaMarcadaPorData,
@@ -925,6 +958,10 @@ export default function App() {
     if (d.janelaTreinoPorData) setJanelaTreinoPorData(d.janelaTreinoPorData);
     if (d.cafeinaPorData) setCafeinaPorData(d.cafeinaPorData);
     if (d.cardioPorData) setCardioPorData(d.cardioPorData);
+    if (d.planejamentoRefeicoesPorData) setPlanejamentoRefeicoesPorData(d.planejamentoRefeicoesPorData);
+    if (d.refeicoesDetalhadasPorData) setRefeicoesDetalhadasPorData(d.refeicoesDetalhadasPorData);
+    if (d.sonoDetalhadoPorData) setSonoDetalhadoPorData(d.sonoDetalhadoPorData);
+    if (d.diarioRotinaPorData) setDiarioRotinaPorData(d.diarioRotinaPorData);
     if (Array.isArray(d.suplementos)) setSuplementos(d.suplementos);
     if (Array.isArray(d.itensMochila)) setItensMochila(d.itensMochila);
     if (d.mochilaMarcadaPorData) setMochilaMarcadaPorData(d.mochilaMarcadaPorData);
@@ -1098,7 +1135,8 @@ export default function App() {
     duracaoPorData, tempoAtivoPorData, aquecimentoPorData, estadoDiaPorData, checklistPorData,
     sinaisCorpoPorData, sonoPorData, motivoSemTreinoPorData, refeicoesModelos,
     refeicoesFeitasPorData, refeicaoLivrePorData, janelaTreinoPorData, cafeinaPorData,
-    cardioPorData, suplementos, itensMochila, mochilaMarcadaPorData, metaTreinosSemana,
+    cardioPorData, planejamentoRefeicoesPorData, refeicoesDetalhadasPorData,
+    sonoDetalhadoPorData, diarioRotinaPorData, suplementos, itensMochila, mochilaMarcadaPorData, metaTreinosSemana,
     ultimoBackupISO, modoTempo, totalConfigTimerSeg, intervaloTrabalhoSeg,
     intervaloDescansoSeg, intervaloRodadasTotal, pesoKg, aguaPorData, metaTreinosMes,
     registrosPR, medidasCorporais, metasPessoais, perfilFoto]);
@@ -1425,6 +1463,10 @@ export default function App() {
     setJanelaTreinoPorData({});
     setCafeinaPorData({});
     setCardioPorData({});
+    setPlanejamentoRefeicoesPorData({});
+    setRefeicoesDetalhadasPorData({});
+    setSonoDetalhadoPorData({});
+    setDiarioRotinaPorData({});
     setSuplementos([]);
     setItensMochila(MOCHILA_PADRAO_INICIAIS);
     setMochilaMarcadaPorData({});
@@ -1453,7 +1495,8 @@ export default function App() {
       aquecimentoPorData: {}, estadoDiaPorData: {}, checklistPorData: {}, sinaisCorpoPorData: {},
       sonoPorData: {}, motivoSemTreinoPorData: {}, refeicoesModelos: REFEICOES_PADRAO_INICIAIS,
       refeicoesFeitasPorData: {}, refeicaoLivrePorData: {}, janelaTreinoPorData: {}, cafeinaPorData: {},
-      cardioPorData: {}, suplementos: [], itensMochila: MOCHILA_PADRAO_INICIAIS, mochilaMarcadaPorData: {},
+      cardioPorData: {}, planejamentoRefeicoesPorData: {}, refeicoesDetalhadasPorData: {},
+      sonoDetalhadoPorData: {}, diarioRotinaPorData: {}, suplementos: [], itensMochila: MOCHILA_PADRAO_INICIAIS, mochilaMarcadaPorData: {},
       metaTreinosSemana: 4, ultimoBackupISO: null, modoTempo: "cronometro", duracaoTimerConfig: 60,
       intervaloTrabalhoSeg: 40, intervaloDescansoSeg: 20, intervaloRodadasTotal: 4,
       pesoKg: 75, aguaPorData: {}, metaTreinosMes: 16, registrosPR: [], medidasCorporais: [],
@@ -1538,6 +1581,11 @@ export default function App() {
   const janelaTreinoDia = janelaTreinoPorData[dataSelecionada] || { pre: false, pos: false };
   const cafeinaDia = cafeinaPorData[dataSelecionada] || [];
   const cardioDia = cardioPorData[dataSelecionada] || [];
+  const planejamentoRefeicoesDia = planejamentoRefeicoesPorData[dataSelecionada] || [];
+  const refeicoesDetalhadasDia = refeicoesDetalhadasPorData[dataSelecionada] || [];
+  const sonoDetalhadoDia = sonoDetalhadoPorData[dataSelecionada] || {};
+  const diarioRotinaDia = diarioRotinaPorData[dataSelecionada] || "";
+  const minutosSonoDetalhado = (() => { const [h1,m1] = String(sonoDetalhadoDia.horaDormir || sonoHoraDormir).split(":").map(Number); const [h2,m2] = String(sonoDetalhadoDia.horaAcordar || sonoHoraAcordar).split(":").map(Number); let total = ((h2*60+m2)-(h1*60+m1)+1440)%1440; return total; })();
   const mochilaMarcadaDia = mochilaMarcadaPorData[dataSelecionada] || [];
 
   const exercicios = baseDia.map((ex) => ({
@@ -1764,6 +1812,39 @@ export default function App() {
     });
   }
 
+  function adicionarRegistroRefeicao(e) {
+    e.preventDefault();
+    if (!diaPodeEditar || !formRefeicaoAlimentos.trim()) return;
+    const registro = { id: `meal-${Date.now()}`, tipo: formRefeicaoTipo, horario: formRefeicaoHorario || getHoraAtualHHMM(), alimentos: formRefeicaoAlimentos.trim(), quantidade: formRefeicaoQuantidade.trim(), observacao: formRefeicaoObservacao.trim(), concluida: formRefeicaoModo === "realizado" };
+    const setter = formRefeicaoModo === "planejado" ? setPlanejamentoRefeicoesPorData : setRefeicoesDetalhadasPorData;
+    setter((prev) => ({ ...prev, [dataSelecionada]: [...(prev[dataSelecionada] || []), registro] }));
+    setFormRefeicaoAlimentos(""); setFormRefeicaoQuantidade(""); setFormRefeicaoObservacao("");
+  }
+
+  function concluirRefeicaoPlanejada(id) {
+    if (!diaPodeEditar) return;
+    const item = (planejamentoRefeicoesPorData[dataSelecionada] || []).find((r) => r.id === id);
+    if (!item || item.concluida) return;
+    setPlanejamentoRefeicoesPorData((prev) => ({ ...prev, [dataSelecionada]: (prev[dataSelecionada] || []).map((r) => r.id === id ? { ...r, concluida: true } : r) }));
+    setRefeicoesDetalhadasPorData((prev) => ({ ...prev, [dataSelecionada]: [...(prev[dataSelecionada] || []), { ...item, concluida: true, realizadoEm: getHoraAtualHHMM() }] }));
+  }
+
+  function excluirRefeicaoDetalhada(id, planejada = false) {
+    if (!diaPodeEditar) return;
+    const setter = planejada ? setPlanejamentoRefeicoesPorData : setRefeicoesDetalhadasPorData;
+    setter((prev) => ({ ...prev, [dataSelecionada]: (prev[dataSelecionada] || []).filter((r) => r.id !== id) }));
+  }
+
+  function salvarSonoDetalhado() {
+    if (!diaPodeEditar) return;
+    setSonoDetalhadoPorData((prev) => ({ ...prev, [dataSelecionada]: { horaDormir: sonoHoraDormir, horaAcordar: sonoHoraAcordar, despertares: Number(sonoDespertares) || 0, disposicao: sonoDisposicao, observacao: sonoObservacao.trim() } }));
+  }
+
+  function salvarDiarioRotina() {
+    if (!diaPodeEditar) return;
+    setDiarioRotinaPorData((prev) => ({ ...prev, [dataSelecionada]: diarioRotinaPorData[dataSelecionada] || "" }));
+  }
+
   function adicionarModeloRefeicao(e) {
     if (!diaPodeEditar) { e.preventDefault(); return; }
     e.preventDefault();
@@ -1793,7 +1874,7 @@ export default function App() {
     const hora = getHoraAtualHHMM();
     setCafeinaPorData((prev) => ({
       ...prev,
-      [dataSelecionada]: [...(prev[dataSelecionada] || []), { id: Date.now(), rotulo, hora }],
+      [dataSelecionada]: [...(prev[dataSelecionada] || []), { id: Date.now(), rotulo, hora, quantidade: Number(novoCafeinaQuantidade) || 1, cafeinaMg: Number(novoCafeinaMg) || 0 }],
     }));
   }
 
@@ -1814,7 +1895,7 @@ export default function App() {
       ...prev,
       [dataSelecionada]: [
         ...(prev[dataSelecionada] || []),
-        { id: Date.now(), tipo: novoTipoCardio, minutos: mins },
+        { id: Date.now(), tipo: novoTipoCardio, minutos: mins, distanciaKm: Number(novoCardioDistancia) || 0, intensidade: novoCardioIntensidade, observacao: novoCardioObservacao.trim() },
       ],
     }));
   }
@@ -2335,7 +2416,7 @@ export default function App() {
 
       const cardioDiaMin = (cardioPorData[iso] || []).reduce((soma, c) => soma + (Number(c.minutos) || 0), 0);
       minCardio7d += cardioDiaMin;
-      const refeicoesDiaQtd = (refeicoesFeitasPorData[iso] || []).length + (refeicaoLivrePorData[iso] ? 1 : 0);
+      const refeicoesDiaQtd = (refeicoesFeitasPorData[iso] || []).length + (refeicaoLivrePorData[iso] ? 1 : 0) + (refeicoesDetalhadasPorData[iso] || []).length;
       const cafeinaDiaQtd = (cafeinaPorData[iso] || []).length;
       const mochilaDiaQtd = (mochilaMarcadaPorData[iso] || []).length;
       const mochilaPct = itensMochila.length ? Math.round((mochilaDiaQtd / itensMochila.length) * 100) : 0;
@@ -2363,7 +2444,7 @@ export default function App() {
         refeicoes: refeicoesDiaQtd,
         cafeina: cafeinaDiaQtd,
         mochilaPct,
-        sono: sonoPorData[iso] || "Não registrado",
+        sono: sonoPorData[iso] || (sonoDetalhadoPorData[iso]?.horaDormir && sonoDetalhadoPorData[iso]?.horaAcordar ? `${sonoDetalhadoPorData[iso].horaDormir}–${sonoDetalhadoPorData[iso].horaAcordar}` : "Não registrado"),
         duracaoMin,
         aquecimento: aquecimentoFeito,
         sinais: sinaisDiaQtd,
@@ -2463,7 +2544,9 @@ export default function App() {
     metaTreinosSemana,
     aguaPorData,
     sonoPorData,
+    sonoDetalhadoPorData,
     cardioPorData,
+    refeicoesDetalhadasPorData,
     refeicoesFeitasPorData,
     refeicaoLivrePorData,
     cafeinaPorData,
@@ -2604,7 +2687,7 @@ export default function App() {
   function gerarJsonBackup() {
     return JSON.stringify(
       {
-        versao: 6,
+        versao: 7,
         exportadoEm: new Date().toISOString(),
         rotina,
         focoDiasPorChave,
@@ -2625,6 +2708,10 @@ export default function App() {
         janelaTreinoPorData,
         cafeinaPorData,
         cardioPorData,
+        planejamentoRefeicoesPorData,
+        refeicoesDetalhadasPorData,
+        sonoDetalhadoPorData,
+        diarioRotinaPorData,
         suplementos,
         itensMochila,
         mochilaMarcadaPorData,
@@ -2685,7 +2772,9 @@ export default function App() {
       ["sonoPorData", sonoPorData], ["motivoSemTreinoPorData", motivoSemTreinoPorData],
       ["refeicoesFeitasPorData", refeicoesFeitasPorData], ["refeicaoLivrePorData", refeicaoLivrePorData],
       ["janelaTreinoPorData", janelaTreinoPorData], ["cafeinaPorData", cafeinaPorData],
-      ["cardioPorData", cardioPorData], ["mochilaMarcadaPorData", mochilaMarcadaPorData],
+      ["cardioPorData", cardioPorData], ["planejamentoRefeicoesPorData", planejamentoRefeicoesPorData],
+      ["refeicoesDetalhadasPorData", refeicoesDetalhadasPorData], ["sonoDetalhadoPorData", sonoDetalhadoPorData],
+      ["diarioRotinaPorData", diarioRotinaPorData], ["mochilaMarcadaPorData", mochilaMarcadaPorData],
       ["aguaPorData", aguaPorData],
     ];
     for (const [campo, atual] of mapasDiariosBackup) {
@@ -2750,9 +2839,11 @@ export default function App() {
     if (parsed.cafeinaPorData && typeof parsed.cafeinaPorData === "object") {
       setCafeinaPorData(parsed.cafeinaPorData);
     }
-    if (parsed.cardioPorData && typeof parsed.cardioPorData === "object") {
-      setCardioPorData(parsed.cardioPorData);
-    }
+    if (parsed.cardioPorData && typeof parsed.cardioPorData === "object") setCardioPorData(parsed.cardioPorData);
+    if (parsed.planejamentoRefeicoesPorData && typeof parsed.planejamentoRefeicoesPorData === "object") setPlanejamentoRefeicoesPorData(parsed.planejamentoRefeicoesPorData);
+    if (parsed.refeicoesDetalhadasPorData && typeof parsed.refeicoesDetalhadasPorData === "object") setRefeicoesDetalhadasPorData(parsed.refeicoesDetalhadasPorData);
+    if (parsed.sonoDetalhadoPorData && typeof parsed.sonoDetalhadoPorData === "object") setSonoDetalhadoPorData(parsed.sonoDetalhadoPorData);
+    if (parsed.diarioRotinaPorData && typeof parsed.diarioRotinaPorData === "object") setDiarioRotinaPorData(parsed.diarioRotinaPorData);
     if (Array.isArray(parsed.suplementos)) {
       setSuplementos(parsed.suplementos);
     }
@@ -6104,243 +6195,94 @@ export default function App() {
         </div>
       )}
 
-      {/* PÁGINA DEDICADA: ALIMENTAÇÃO & ROTINA */}
-      {abaAtiva === "alimentacao" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          {!diaPodeEditar && <div style={{ padding: "10px 12px", borderRadius: "9px", background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.28)", color: "#E9C987", fontSize: "12px" }}>{textoUi('Dia fechado para alterações. Os registros podem ser consultados, mas não modificados.', 'This day is closed for changes. Records can be viewed but not modified.')}</div>}
-          <fieldset disabled={!diaPodeEditar} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "flex", flexDirection: "column", gap: "16px" }}>
-          {/* Qualidade do sono */}
-          <div style={{ ...cardClean, display: "flex", flexDirection: "column", gap: "8px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 600 }}>Qualidade do sono ({dataSelecionada})</span>
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              {QUALIDADE_SONO.map((q) => {
-                const ativo = sonoDia === q;
-                return (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => selecionarSono(q)}
-                    style={{
-                      padding: "6px 11px",
-                      borderRadius: "8px",
-                      border: "1px solid rgba(190, 170, 225, 0.19)",
-                      background: ativo ? "rgba(125, 211, 252, 0.14)" : "#111827",
-                      color: ativo ? "#DCCCF5" : "#BEB7CA",
-                      fontSize: "12px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {q}
-                  </button>
-                );
-              })}
+      {/* PÁGINA DEDICADA: ALIMENTAÇÃO & ROTINA — painel diário ampliado */}
+      {abaAtiva === "alimentacao" && (() => {
+        const totalRefeicoesDia = refeicoesDetalhadasDia.length + refeicoesFeitasDia.length + (refeicaoLivreDia ? 1 : 0);
+        const totalCafeinaMg = cafeinaDia.reduce((soma, item) => soma + (Number(item.cafeinaMg) || 0), 0);
+        const totalCardioMin = cardioDia.reduce((soma, item) => soma + (Number(item.minutos) || 0), 0);
+        const cardRotina = { ...cardClean, display: "grid", gap: 11 };
+        const labelRotina = { ...labelMini, fontSize: 10, letterSpacing: "0.04em" };
+        const inputRotina = { ...campoTexto, minWidth: 0, width: "100%", padding: "9px 10px", fontSize: 12 };
+        const registroRefeicao = (item, planejado = false) => <article key={item.id} style={{ display: "grid", gap: 7, padding: "10px", borderRadius: 10, border: "1px solid rgba(190,170,225,.15)", background: "rgba(18,20,29,.35)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 12 }}>{item.tipo || "Refeição"} • {item.horario || item.realizadoEm || "—"}</strong>
+            <div style={{ display: "flex", gap: 5 }}>
+              {planejado && <button type="button" onClick={() => concluirRefeicaoPlanejada(item.id)} disabled={item.concluida} style={{ ...btnSecundario, flex: "none", padding: "5px 8px", color: item.concluida ? "#A9E8CB" : "#DCCCF5", opacity:item.concluida?0.7:1 }}>{item.concluida ? "✓ Realizada" : "Marcar realizada"}</button>}
+              <button type="button" onClick={() => excluirRefeicaoDetalhada(item.id, planejado)} style={{ ...btnSecundario, flex: "none", padding: "5px 8px", color: "#F1A8B8" }}>Excluir</button>
             </div>
           </div>
-
-          {/* Janela pré/pós-treino + Refeição livre */}
-          <div style={{ ...cardClean, display: "flex", flexDirection: "column", gap: "10px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 600 }}>{textoUi('Janela de treino & refeições', 'Workout & meal window')}</span>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={() => alternarJanelaTreino("pre")}
-                style={{
-                  ...btnSecundario,
-                  flex: "none",
-                  padding: "7px 11px",
-                  fontSize: "11px",
-                  borderColor: janelaTreinoDia.pre ? "#9ADFC2" : "rgba(190, 170, 225, 0.19)",
-                  color: janelaTreinoDia.pre ? "#A9E8CB" : "#BEB7CA",
-                }}
-              >
-                {janelaTreinoDia.pre ? textoUi("✓ Pré-treino feito", "✓ Pre-workout completed") : textoUi("Pré-treino pendente", "Pre-workout pending")}
-              </button>
-              <button
-                type="button"
-                onClick={() => alternarJanelaTreino("pos")}
-                style={{
-                  ...btnSecundario,
-                  flex: "none",
-                  padding: "7px 11px",
-                  fontSize: "11px",
-                  borderColor: janelaTreinoDia.pos ? "#9ADFC2" : "rgba(190, 170, 225, 0.19)",
-                  color: janelaTreinoDia.pos ? "#A9E8CB" : "#BEB7CA",
-                }}
-              >
-                {janelaTreinoDia.pos ? textoUi("✓ Pós-treino feito", "✓ Post-workout completed") : textoUi("Pós-treino pendente", "Post-workout pending")}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setRefeicaoLivrePorData((prev) => ({
-                    ...prev,
-                    [dataSelecionada]: !prev[dataSelecionada],
-                  }))
-                }
-                style={{
-                  ...btnSecundario,
-                  flex: "none",
-                  padding: "7px 11px",
-                  fontSize: "11px",
-                  borderColor: refeicaoLivreDia ? "#DCCCF5" : "rgba(190, 170, 225, 0.19)",
-                  color: refeicaoLivreDia ? "#DCCCF5" : "#BEB7CA",
-                }}
-              >
-                {refeicaoLivreDia ? textoUi("✓ Refeição fora / livre", "✓ Free meal logged") : textoUi("Marcar refeição fora / livre", "Log a free meal")}
-              </button>
+          <div style={{ fontSize: 12, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{item.alimentos}</div>
+          {item.quantidade && <div style={{ fontSize: 10, color: "#AAA1B8" }}>Quantidade/porção: {item.quantidade}</div>}
+          {item.observacao && <div style={{ fontSize: 11, color: "#AAA1B8" }}>Nota: {item.observacao}</div>}
+        </article>;
+        return <div style={{ display: "grid", gap: 13 }}>
+          {!diaPodeEditar && <div style={{ padding: "10px 12px", borderRadius: 9, background: "rgba(251,191,36,.08)", border: "1px solid rgba(251,191,36,.28)", color: "#E9C987", fontSize: 12 }}>{textoUi("Dia fechado para alterações. Os registros podem ser consultados, mas não modificados.", "This day is closed for changes. Records can be viewed but not modified.")}</div>}
+          <fieldset disabled={!diaPodeEditar} style={{border:0,padding:0,margin:0,minWidth:0,display:"grid",gap:13}}>
+          <section style={{ ...cardRotina, background: "linear-gradient(135deg,rgba(169,139,221,.13),rgba(44,67,96,.12))" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><div><div style={labelRotina}>VISÃO DO DIA</div><strong style={{ fontSize: 15 }}>{dataSelecionada}</strong></div><span style={{ fontSize: 10, color: "#9ADFC2" }}>Salvamento automático</span></div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(115px,1fr))", gap: 8 }}>
+              {[{label:"Refeições",value:totalRefeicoesDia},{label:"Planejadas",value:planejamentoRefeicoesDia.length},{label:"Cafeína",value:totalCafeinaMg ? `${totalCafeinaMg} mg` : cafeinaDia.length},{label:"Cardio",value:`${totalCardioMin} min`},{label:"Sono",value:sonoDetalhadoDia.horaDormir && sonoDetalhadoDia.horaAcordar ? `${Math.floor(minutosSonoDetalhado/60)}h ${minutosSonoDetalhado%60}m` : sonoDia || "—"}].map((item)=><div key={item.label} style={{ border:"1px solid rgba(190,170,225,.14)",borderRadius:9,padding:9,background:"rgba(10,12,18,.25)" }}><div style={labelRotina}>{item.label}</div><strong style={{ fontSize:16 }}>{item.value}</strong></div>)}
             </div>
+          </section>
 
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              {refeicoesModelos.map((ref) => {
-                const feita = refeicoesFeitasDia.includes(ref.id);
-                return (
-                  <button
-                    key={ref.id}
-                    type="button"
-                    onClick={() => alternarRefeicaoFeita(ref.id)}
-                    style={{
-                      padding: "6px 10px",
-                      borderRadius: "8px",
-                      border: "1px solid rgba(190, 170, 225, 0.19)",
-                      background: feita ? "rgba(34, 197, 94, 0.14)" : "#111827",
-                      color: feita ? "#A9E8CB" : "#EEEAF5",
-                      fontSize: "11px",
-                      fontWeight: feita ? 600 : 400,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {feita ? "✓ " : ""}
-                    {ref.nome}
-                  </button>
-                );
-              })}
-            </div>
-
-            <form onSubmit={adicionarModeloRefeicao} style={{ display: "flex", gap: "6px" }}>
-              <input
-                type="text"
-                placeholder="Nova refeição-padrão..."
-                value={novoNomeRefeicao}
-                onChange={(e) => setNovoNomeRefeicao(e.target.value)}
-                style={{ ...campoTexto, padding: "7px 9px", fontSize: "12px" }}
-              />
-              <button type="submit" style={{ ...btnSecundario, flex: "none", padding: "7px 12px" }}>
-                {textoUi('Salvar', 'Save')}
-              </button>
-            </form>
-          </div>
-
-          {/* Contador de cafeína / pré-treino */}
-          <div style={{ ...cardClean, display: "flex", flexDirection: "column", gap: "8px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 600 }}>{textoUi('Cafeína & pré-treino', 'Caffeine & pre-workout')}</span>
-            <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-              <select
-                value={novoRotuloCafeina}
-                onChange={(e) => setNovoRotuloCafeina(e.target.value)}
-                style={{ ...campoTexto, width: "auto", padding: "7px 9px", fontSize: "12px" }}
-              >
-                <option value="Café">{textoUi('Café', 'Coffee')}</option>
-                <option value="Pré-treino">{textoUi('Pré-treino', 'Pre-workout')}</option>
-                <option value="Energético">{textoUi('Energético', 'Energy drink')}</option>
-              </select>
-              <button
-                type="button"
-                onClick={registrarCafeina}
-                style={{ ...btnSecundario, flex: "none", padding: "7px 12px", color: "#DCCCF5" }}
-              >
-                + Registrar agora ({cafeinaDia.length})
-              </button>
-            </div>
-
-            {cafeinaDia.length > 0 && (
-              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                {cafeinaDia.map((c) => (
-                  <span
-                    key={c.id}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      padding: "4px 8px",
-                      borderRadius: "6px",
-                      background: "rgba(29, 27, 39, 0.72)",
-                      border: "1px solid rgba(190, 170, 225, 0.19)",
-                      fontSize: "11px",
-                    }}
-                  >
-                    {c.rotulo} • {c.hora}
-                    <button
-                      type="button"
-                      onClick={() => removerCafeina(c.id)}
-                      style={{ background: "none", border: "none", color: "#9E96AD", cursor: "pointer", padding: 0 }}
-                    >
-                      ✕
-                    </button>
-                  </span>
-                ))}
+          <section style={cardRotina}>
+            <div><div style={labelRotina}>ALIMENTAÇÃO</div><h3 style={{ margin:"2px 0",fontSize:15 }}>Diário alimentar & planejamento</h3><div style={{ fontSize:11,color:"#AAA1B8" }}>Registre o que comeu ou programe uma refeição futura.</div></div>
+            <form onSubmit={adicionarRegistroRefeicao} style={{ display:"grid",gap:8 }}>
+              <div style={{ display:"grid",gridTemplateColumns:ehDesktop?"1fr 1fr":"1fr",gap:8 }}>
+                <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Tipo de refeição<select value={formRefeicaoTipo} onChange={e=>setFormRefeicaoTipo(e.target.value)} style={inputRotina}>{["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Pré-treino","Pós-treino","Jantar","Ceia","Refeição livre","Outro"].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Modo<select value={formRefeicaoModo} onChange={e=>setFormRefeicaoModo(e.target.value)} style={inputRotina}><option value="realizado">Registrar como consumida</option><option value="planejado">Planejar para depois</option></select></label>
+                <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Horário<input type="time" value={formRefeicaoHorario} onChange={e=>setFormRefeicaoHorario(e.target.value)} style={inputRotina}/></label>
+                <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Quantidade / porção<input value={formRefeicaoQuantidade} onChange={e=>setFormRefeicaoQuantidade(e.target.value)} placeholder="Ex.: 2 ovos, 150 g" style={inputRotina}/></label>
               </div>
-            )}
-          </div>
-
-          {/* Cardio e atividade extra */}
-          <div style={{ ...cardClean, display: "flex", flexDirection: "column", gap: "8px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 600 }}>Cardio & atividade extra</span>
-            <form onSubmit={adicionarCardio} style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              <select
-                value={novoTipoCardio}
-                onChange={(e) => setNovoTipoCardio(e.target.value)}
-                style={{ ...campoTexto, width: "auto", padding: "7px 9px", fontSize: "12px" }}
-              >
-                {TIPOS_CARDIO.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="number"
-                min={1}
-                value={novoMinCardio}
-                onChange={(e) => setNovoMinCardio(e.target.value)}
-                style={{ ...campoTexto, width: "80px", padding: "7px 9px", fontSize: "12px" }}
-              />
-              <button type="submit" style={{ ...btnSecundario, flex: "none", padding: "7px 12px" }}>
-                {textoUi("+ Adicionar min", "+ Add minutes")}
-              </button>
+              <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Alimentos / refeição<textarea rows={2} value={formRefeicaoAlimentos} onChange={e=>setFormRefeicaoAlimentos(e.target.value)} placeholder="Descreva os alimentos..." style={{...inputRotina,resize:"vertical"}}/></label>
+              <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Observações<textarea rows={1} value={formRefeicaoObservacao} onChange={e=>setFormRefeicaoObservacao(e.target.value)} placeholder="Opcional" style={{...inputRotina,resize:"vertical"}}/></label>
+              <button type="submit" disabled={!diaPodeEditar || !formRefeicaoAlimentos.trim()} style={{...btnSecundario,flex:"none",padding:"9px 12px",opacity:!formRefeicaoAlimentos.trim()?0.55:1}}>{formRefeicaoModo==="planejado"?"+ Adicionar ao planejamento":"+ Registrar refeição"}</button>
             </form>
+            <div style={{display:"grid",gap:8}}><strong style={{fontSize:12}}>Planejamento ({planejamentoRefeicoesDia.length})</strong>{planejamentoRefeicoesDia.length?planejamentoRefeicoesDia.map(item=>registroRefeicao(item,true)):<div style={{fontSize:11,color:"#AAA1B8"}}>Nenhuma refeição planejada para este dia.</div>}</div>
+            <div style={{display:"grid",gap:8}}><strong style={{fontSize:12}}>Consumido / registrado ({refeicoesDetalhadasDia.length})</strong>{refeicoesDetalhadasDia.length?refeicoesDetalhadasDia.map(item=>registroRefeicao(item,false)):<div style={{fontSize:11,color:"#AAA1B8"}}>Ainda não há refeições detalhadas registradas.</div>}</div>
+            <details style={{borderTop:"1px solid rgba(190,170,225,.12)",paddingTop:9}}><summary style={{cursor:"pointer",fontSize:11,color:"#BEB7CA"}}>Marcadores rápidos antigos</summary><div style={{display:"grid",gap:8,paddingTop:9}}>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{["pre","pos"].map(campo=><button key={campo} type="button" onClick={()=>alternarJanelaTreino(campo)} style={{...btnSecundario,flex:"none",padding:"7px 9px"}}>{janelaTreinoDia[campo]?"✓ ":""}{campo==="pre"?"Pré-treino":"Pós-treino"}</button>)}<button type="button" onClick={()=>setRefeicaoLivrePorData(prev=>({...prev,[dataSelecionada]:!prev[dataSelecionada]}))} style={{...btnSecundario,flex:"none",padding:"7px 9px"}}>{refeicaoLivreDia?"✓ ":""}Refeição livre</button></div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{refeicoesModelos.map(ref=><button key={ref.id} type="button" onClick={()=>alternarRefeicaoFeita(ref.id)} style={{...btnSecundario,flex:"none",padding:"6px 9px",color:refeicoesFeitasDia.includes(ref.id)?"#A9E8CB":undefined}}>{refeicoesFeitasDia.includes(ref.id)?"✓ ":""}{ref.nome}</button>)}</div>
+              <form onSubmit={adicionarModeloRefeicao} style={{display:"flex",gap:6}}><input value={novoNomeRefeicao} onChange={e=>setNovoNomeRefeicao(e.target.value)} placeholder="Criar marcador de refeição" style={{...inputRotina,flex:1}}/><button type="submit" style={{...btnSecundario,flex:"none"}}>Salvar</button></form>
+            </div></details>
+          </section>
 
-            {cardioDia.length > 0 && (
-              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                {cardioDia.map((c) => (
-                  <span
-                    key={c.id}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      padding: "4px 8px",
-                      borderRadius: "6px",
-                      background: "rgba(29, 27, 39, 0.72)",
-                      border: "1px solid rgba(190, 170, 225, 0.19)",
-                      fontSize: "11px",
-                    }}
-                  >
-                    {c.tipo}: {c.minutos} min
-                    <button
-                      type="button"
-                      onClick={() => removerCardio(c.id)}
-                      style={{ background: "none", border: "none", color: "#9E96AD", cursor: "pointer", padding: 0 }}
-                    >
-                      ✕
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+          <section style={cardRotina}>
+            <div><div style={labelRotina}>RECUPERAÇÃO</div><h3 style={{margin:"2px 0",fontSize:15}}>Sono detalhado</h3></div>
+            <div style={{display:"grid",gridTemplateColumns:ehDesktop?"1fr 1fr":"1fr 1fr",gap:8}}>
+              <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Dormiu<input type="time" value={sonoHoraDormir} onChange={e=>setSonoHoraDormir(e.target.value)} style={inputRotina}/></label>
+              <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Acordou<input type="time" value={sonoHoraAcordar} onChange={e=>setSonoHoraAcordar(e.target.value)} style={inputRotina}/></label>
+              <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Despertares<select value={sonoDespertares} onChange={e=>setSonoDespertares(Number(e.target.value))} style={inputRotina}>{Array.from({length:8},(_,i)=><option key={i} value={i}>{i}</option>)}</select></label>
+              <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Disposição ao acordar<select value={sonoDisposicao} onChange={e=>setSonoDisposicao(e.target.value)} style={inputRotina}>{["Muito disposto","Disposto","Normal","Cansado","Muito cansado"].map(x=><option key={x}>{x}</option>)}</select></label>
+            </div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{QUALIDADE_SONO.map(q=><button key={q} type="button" onClick={()=>selecionarSono(q)} style={{...btnSecundario,flex:"none",padding:"7px 10px",color:sonoDia===q?"#A9E8CB":undefined}}>{sonoDia===q?"✓ ":""}{q}</button>)}</div>
+            <label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Observações do sono<textarea rows={2} value={sonoObservacao} onChange={e=>setSonoObservacao(e.target.value)} placeholder="Qualidade, interrupções, sensação..." style={{...inputRotina,resize:"vertical"}}/></label>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}><strong style={{fontSize:13}}>Duração estimada: {`${Math.floor((((Number(sonoHoraAcordar.slice(0,2))*60+Number(sonoHoraAcordar.slice(3,5)))-(Number(sonoHoraDormir.slice(0,2))*60+Number(sonoHoraDormir.slice(3,5)))+1440)%1440)/60)}h ${((((Number(sonoHoraAcordar.slice(0,2))*60+Number(sonoHoraAcordar.slice(3,5)))-(Number(sonoHoraDormir.slice(0,2))*60+Number(sonoHoraDormir.slice(3,5)))+1440)%1440)%60)}min`}</strong><button type="button" disabled={!diaPodeEditar} onClick={salvarSonoDetalhado} style={{...btnSecundario,flex:"none"}}>Salvar dados do sono</button></div>
+          </section>
+
+          <section style={cardRotina}>
+            <div><div style={labelRotina}>ESTIMULANTES</div><h3 style={{margin:"2px 0",fontSize:15}}>Cafeína & pré-treino</h3><div style={{fontSize:11,color:"#AAA1B8"}}>Registre horários, quantidade e estimativa de cafeína.</div></div>
+            <div style={{display:"grid",gridTemplateColumns:ehDesktop?"1fr 1fr 1fr":"1fr 1fr",gap:8}}><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Tipo<select value={novoRotuloCafeina} onChange={e=>setNovoRotuloCafeina(e.target.value)} style={inputRotina}>{["Café","Pré-treino","Energético","Chá","Outro"].map(x=><option key={x}>{x}</option>)}</select></label><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Quantidade<input type="number" min="0.1" step="0.1" value={novoCafeinaQuantidade} onChange={e=>setNovoCafeinaQuantidade(e.target.value)} style={inputRotina}/></label><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Cafeína estimada (mg)<input type="number" min="0" value={novoCafeinaMg} onChange={e=>setNovoCafeinaMg(e.target.value)} placeholder="Opcional" style={inputRotina}/></label></div>
+            <button type="button" disabled={!diaPodeEditar} onClick={registrarCafeina} style={{...btnSecundario,flex:"none"}}>+ Registrar consumo</button>
+            {cafeinaDia.length>0&&<div style={{display:"grid",gap:6}}>{cafeinaDia.map(c=><div key={c.id} style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",flexWrap:"wrap",padding:"8px",borderRadius:8,border:"1px solid rgba(190,170,225,.12)"}}><span style={{fontSize:11}}>{c.rotulo} • {c.hora} • {c.quantidade||1} un. {Number(c.cafeinaMg)>0?`• ${c.cafeinaMg} mg`:""}</span><button type="button" onClick={()=>removerCafeina(c.id)} style={{...btnSecundario,flex:"none",padding:"4px 7px",color:"#F1A8B8"}}>Excluir</button></div>)}</div>}
+            <div style={{fontSize:11,color:"#AAA1B8"}}>Total estimado no dia: <strong style={{color:"#DCCCF5"}}>{totalCafeinaMg} mg</strong></div>
+          </section>
+
+          <section style={cardRotina}>
+            <div><div style={labelRotina}>CONDICIONAMENTO</div><h3 style={{margin:"2px 0",fontSize:15}}>Cardio & atividades extras</h3></div>
+            <form onSubmit={adicionarCardio} style={{display:"grid",gap:8}}><div style={{display:"grid",gridTemplateColumns:ehDesktop?"1fr 1fr 1fr":"1fr 1fr",gap:8}}><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Atividade<select value={novoTipoCardio} onChange={e=>setNovoTipoCardio(e.target.value)} style={inputRotina}>{[...TIPOS_CARDIO,"Escada","Natação","Mobilidade","Outro"].map(x=><option key={x}>{x}</option>)}</select></label><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Minutos<input type="number" min={1} value={novoMinCardio} onChange={e=>setNovoMinCardio(e.target.value)} style={inputRotina}/></label><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Distância (km)<input type="number" min={0} step={0.1} value={novoCardioDistancia} onChange={e=>setNovoCardioDistancia(e.target.value)} placeholder="Opcional" style={inputRotina}/></label><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Intensidade<select value={novoCardioIntensidade} onChange={e=>setNovoCardioIntensidade(e.target.value)} style={inputRotina}>{["Leve","Moderada","Alta"].map(x=><option key={x}>{x}</option>)}</select></label></div><label style={{display:"grid",gap:4,fontSize:11,color:"#BEB7CA"}}>Notas<textarea rows={1} value={novoCardioObservacao} onChange={e=>setNovoCardioObservacao(e.target.value)} placeholder="Opcional" style={{...inputRotina,resize:"vertical"}}/></label><button type="submit" disabled={!diaPodeEditar} style={{...btnSecundario,flex:"none"}}>+ Registrar atividade</button></form>
+            {cardioDia.length>0&&<div style={{display:"grid",gap:6}}>{cardioDia.map(c=><article key={c.id} style={{padding:9,borderRadius:8,border:"1px solid rgba(190,170,225,.12)",display:"grid",gap:4}}><div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><strong style={{fontSize:12}}>{c.tipo} • {c.minutos} min</strong><button type="button" onClick={()=>removerCardio(c.id)} style={{...btnSecundario,flex:"none",padding:"4px 7px",color:"#F1A8B8"}}>Excluir</button></div><span style={{fontSize:10,color:"#AAA1B8"}}>{c.distanciaKm?`${c.distanciaKm} km • `:""}{c.intensidade||"Intensidade não informada"}</span>{c.observacao&&<span style={{fontSize:11}}>{c.observacao}</span>}</article>)}</div>}
+            <div style={{fontSize:11,color:"#AAA1B8"}}>Total registrado: <strong style={{color:"#DCCCF5"}}>{totalCardioMin} min</strong></div>
+          </section>
+
+          <section style={cardRotina}>
+            <div><div style={labelRotina}>REFLEXÃO</div><h3 style={{margin:"2px 0",fontSize:15}}>Diário de rotina</h3><div style={{fontSize:11,color:"#AAA1B8"}}>Anote energia, fome, disposição, dificuldades ou observações gerais do dia.</div></div>
+            <textarea rows={4} disabled={!diaPodeEditar} value={diarioRotinaDia} onChange={e=>setDiarioRotinaPorData(prev=>({...prev,[dataSelecionada]:e.target.value}))} placeholder="Como foi seu dia? O que funcionou? O que gostaria de ajustar?" style={{...inputRotina,resize:"vertical",lineHeight:1.55}}/>
+            <div style={{fontSize:10,color:"#8F879B"}}>Esse texto é salvo automaticamente e sincronizado junto aos dados do app.</div>
+          </section>
           </fieldset>
-        </div>
-      )}
+        </div>;
+      })()}
 
       {/* PÁGINA DEDICADA: MOCHILA & RITMO */}
       {abaAtiva === "mochila" && (
@@ -7064,6 +7006,23 @@ export default function App() {
               <strong>{dashboardData.diasSonoRuim7d}</strong> dia(s) com sono curto.
             </div>
           </div>
+          {/* NOVO: histórico e consistência da rotina, integrado ao Dashboard */}
+          <section style={{ ...cardClean, display: "grid", gap: 11 }}>
+            <div><div style={{ ...labelMini, marginBottom: 4 }}>HISTÓRICO & CONSISTÊNCIA</div><h3 style={{ margin: 0, fontSize: 15 }}>Rotina semanal</h3><p style={{ margin: "4px 0 0", fontSize: 11, color: "#AAA1B8" }}>Indicadores calculados somente a partir dos registros disponíveis no período selecionado.</p></div>
+            {(() => {
+              const dias = dashboardData.atividade7Dias || [];
+              const diasComRefeicao = dias.filter(d => (Number(d.refeicoes) || 0) > 0).length;
+              const diasComSono = dias.filter(d => d.sono && d.sono !== "Não registrado").length;
+              const diasComCafeina = dias.filter(d => (Number(d.cafeina) || 0) > 0).length;
+              const diasComCardio = dias.filter(d => (Number(d.cardioMin) || 0) > 0).length;
+              const somaRefeicoes = dias.reduce((s,d)=>s+(Number(d.refeicoes)||0),0);
+              const somaCafeina = dias.reduce((s,d)=>s+(Number(d.cafeina)||0),0);
+              const metricas = [{nome:"Dias com alimentação registrada",valor:diasComRefeicao,total:dias.length},{nome:"Dias com sono anotado",valor:diasComSono,total:dias.length},{nome:"Dias com cardio",valor:diasComCardio,total:dias.length},{nome:"Dias com cafeína",valor:diasComCafeina,total:dias.length}];
+              return <><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:8}}>{[{nome:"Refeições",valor:somaRefeicoes},{nome:"Registros de cafeína",valor:somaCafeina},{nome:"Cardio acumulado",valor:`${dashboardData.minCardio7d||0} min`},{nome:"Sono curto",valor:dashboardData.diasSonoRuim7d||0}].map(x=><div key={x.nome} style={{padding:9,borderRadius:9,border:"1px solid rgba(190,170,225,.14)"}}><div style={{...labelMini,fontSize:9}}>{x.nome}</div><strong style={{fontSize:16,color:"#DCCCF5"}}>{x.valor}</strong></div>)}</div>
+              <div style={{display:"grid",gap:9}}>{metricas.map(m=><div key={m.nome} style={{display:"grid",gap:4}}><div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#BEB7CA"}}><span>{m.nome}</span><strong>{m.valor}/{m.total}</strong></div><div style={{height:6,borderRadius:999,background:"rgba(148,163,184,.15)",overflow:"hidden"}}><div style={{height:"100%",width:`${m.total?Math.round(m.valor/m.total*100):0}%`,background:"#B99AE7",borderRadius:999}}/></div></div>)}</div>
+              <div style={{display:"grid",gap:6}}><strong style={{fontSize:12}}>Linha do tempo do período</strong>{dias.map(d=><div key={d.dataISO} style={{display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap",padding:"7px 0",borderTop:"1px solid rgba(190,170,225,.1)",fontSize:10}}><strong>{d.dataISO}</strong><span style={{color:"#AAA1B8"}}>{d.treino?"Treino":"Sem treino"} · {d.refeicoes||0} refeição(s) · {d.cardioMin||0} min cardio · Sono: {d.sono||"Não registrado"}</span></div>)}</div></>;
+            })()}
+          </section>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
             <div style={cardClean}>
