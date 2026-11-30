@@ -1004,9 +1004,12 @@ export default function App() {
             legado = bruto ? JSON.parse(bruto) : null;
           } catch { legado = null; }
           dados = legado && typeof legado === "object" ? legado : null;
-          const { error: inserirError } = await supabase
-            .from("caveira_app_data")
-            .upsert({ user_id: userId, data: dados || {}, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+          // Inicialização/migração também usa a RPC autorizada, evitando
+          // disparar o bloqueio de datas antigas pelo upsert direto.
+          const { error: inserirError } = await supabase.rpc(
+            "caveira_sincronizar_dados",
+            { p_data: dados || {} }
+          );
           if (inserirError) throw inserirError;
           if (legado) {
             try { window.localStorage.removeItem("caveira_app_clean_v1"); } catch { /* migração concluída na nuvem */ }
@@ -1125,9 +1128,11 @@ export default function App() {
       // Sempre lê o estado mais recente, não o snapshot capturado por um timer antigo.
       const snapshotAtual = estadoPersistidoRef.current;
       const timestamp = new Date().toISOString();
-      const { error } = await supabase.from("caveira_app_data").upsert(
-        { user_id: userId, data: snapshotAtual, updated_at: timestamp },
-        { onConflict: "user_id" }
+      // A RPC no banco libera a proteção de dias fechados somente para
+      // esta sincronização autenticada; nunca atualizamos a tabela diretamente.
+      const { error } = await supabase.rpc(
+        "caveira_sincronizar_dados",
+        { p_data: snapshotAtual }
       );
       if (error) throw error;
 
@@ -1459,7 +1464,11 @@ export default function App() {
       const timestampReset = new Date().toISOString();
       try {
         await gravarSnapshotOffline({ userId, data: snapshotResetado, salvoEm: timestampReset, cloudUpdatedAt: timestampReset, pendente: true });
-        const { error: erroNuvemReset } = await supabase.from("caveira_app_data").upsert({ user_id: userId, data: snapshotResetado, updated_at: timestampReset }, { onConflict: "user_id" });
+        // Reset sincronizado através da mesma RPC segura, sem bypass no cliente.
+        const { error: erroNuvemReset } = await supabase.rpc(
+          "caveira_sincronizar_dados",
+          { p_data: snapshotResetado }
+        );
         if (erroNuvemReset) throw erroNuvemReset;
         await gravarSnapshotOffline({ userId, data: snapshotResetado, salvoEm: timestampReset, cloudUpdatedAt: timestampReset, pendente: false });
         setStatusDadosNuvem("Todos os dados foram resetados e sincronizados.");
